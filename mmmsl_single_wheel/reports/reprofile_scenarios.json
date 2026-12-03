@@ -1,0 +1,62 @@
+[
+  {
+    "data_kind": "SIMULATED",
+    "assumption_source": "SIM-A: explicit hypothetical DIAMETER loss and separately assumed flange; not an S1 prescription.",
+    "before_diameter_mm": "794.9",
+    "assumed_diameter_loss_mm": "9",
+    "loss_basis": "DIAMETER_REDUCTION_NOT_RADIAL_CUT",
+    "after_diameter_mm": "785.9",
+    "independent_after_flange_mm": "30",
+    "status": "SIMULATED_GEOMETRY_ABOVE_STATED_LIMITS",
+    "engineering_release_allowed": false,
+    "not_a_strategy_default": true
+  },
+  {
+    "data_kind": "SIMULATED",
+    "assumption_source": "SIM-B: explicit hypothetical DIAMETER loss; not an S2 prescription.",
+    "before_diameter_mm": "794.9",
+    "assumed_diameter_loss_mm": "27",
+    "loss_basis": "DIAMETER_REDUCTION_NOT_RADIAL_CUT",
+    "after_diameter_mm": "767.9",
+    "independent_after_flange_mm": "30",
+    "status": "BELOW_STATED_LIMIT",
+    "engineering_release_allowed": false,
+    "not_a_strategy_default": true
+  },
+  {
+    "data_kind": "SIMULATED",
+    "assumption_source": "SIM-C: precision boundary regression, never round 769.9999 to 770.",
+    "before_diameter_mm": "778.9999",
+    "assumed_diameter_loss_mm": "9",
+    "loss_basis": "DIAMETER_REDUCTION_NOT_RADIAL_CUT",
+    "after_diameter_mm": "769.9999",
+    "independent_after_flange_mm": "30",
+    "status": "BELOW_STATED_LIMIT",
+    "engineering_release_allowed": false,
+    "not_a_strategy_default": true
+  },
+  {
+    "data_kind": "SIMULATED",
+    "assumption_source": "SIM-D: equality boundary regression, zero diameter reserve.",
+    "before_diameter_mm": "797",
+    "assumed_diameter_loss_mm": "27",
+    "loss_basis": "DIAMETER_REDUCTION_NOT_RADIAL_CUT",
+    "after_diameter_mm": "770",
+    "independent_after_flange_mm": "30",
+    "status": "AT_LIMIT_REVIEW",
+    "engineering_release_allowed": false,
+    "not_a_strategy_default": true
+  },
+  {
+    "data_kind": "SIMULATED",
+    "assumption_source": "SIM-E: missing post-turn flange cannot be inferred from diameter loss.",
+    "before_diameter_mm": "794.9",
+    "assumed_diameter_loss_mm": "9",
+    "loss_basis": "DIAMETER_REDUCTION_NOT_RADIAL_CUT",
+    "after_diameter_mm": "785.9",
+    "independent_after_flange_mm": null,
+    "status": "MISSING_POST_REPROFILE_FLANGE_EVIDENCE",
+    "engineering_release_allowed": false,
+    "not_a_strategy_default": true
+  }
+]

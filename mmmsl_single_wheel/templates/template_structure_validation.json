@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "sheets": [
+    "Import",
+    "Simulation",
+    "Parameters",
+    "SIM_Example",
+    "Fields",
+    "START.HERE"
+  ],
+  "import_records": 0,
+  "fixture_records": 192,
+  "exact_fixture_round_trip": true,
+  "enum_validation_rules_per_source_sheet": 4,
+  "cached_formula_error_count": 0,
+  "formula_caches_verified": {
+    "C13": "S2_TARGET_MET",
+    "F13": "S1_TARGET_MET",
+    "F9": "96",
+    "F10": "48",
+    "E21": "BELOW_LIMIT",
+    "F22": "BELOW_LIMIT",
+    "J31": "INVALID_INTERVAL",
+    "J37": "INPUT_REQUIRED",
+    "K20": "TARGET_ONLY_NOT_MET"
+  },
+  "native_excel_execution_verified": false
+}

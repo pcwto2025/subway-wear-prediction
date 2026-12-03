@@ -1,0 +1,109 @@
+{
+  "workbook": "templates/MMMSL_Single_Wheel_Import_Template.xlsx",
+  "expected": "Helvetica Neue",
+  "pass": true,
+  "checked": {
+    "titleRanges": 4,
+    "theme": 2,
+    "normal": 1,
+    "worksheets": 6,
+    "cells": 6729
+  },
+  "titleRanges": {
+    "Simulation!B2:T2": {
+      "expectedColumns": 19,
+      "missing": [],
+      "extendsTo": []
+    },
+    "Parameters!B2:G2": {
+      "expectedColumns": 6,
+      "missing": [],
+      "extendsTo": []
+    },
+    "Fields!B2:F2": {
+      "expectedColumns": 5,
+      "missing": [],
+      "extendsTo": []
+    },
+    "START.HERE!B2:E2": {
+      "expectedColumns": 4,
+      "missing": [],
+      "extendsTo": []
+    }
+  },
+  "gutters": {
+    "Simulation": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "Parameters": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "Fields": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "START.HERE": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    }
+  },
+  "resultBodies": {
+    "Simulation!C9:C14": 6,
+    "Simulation!F9:F14": 6,
+    "Simulation!K30:L37": 16
+  },
+  "periodHeaders": {},
+  "supportingLabels": {},
+  "neutralHeaders": [
+    "Fields!B7:F7",
+    "Parameters!B7:G7",
+    "START.HERE!B5:E5",
+    "Simulation!B19:G19",
+    "Simulation!B29:L29",
+    "Simulation!B42:T42",
+    "Simulation!I19:K19"
+  ],
+  "centerValues": {},
+  "authoredProse": {},
+  "stackedText": {},
+  "decisionFontSizes": {
+    "Simulation": {
+      "bodySizePt": 10,
+      "checkedCells": 13
+    },
+    "Parameters": {
+      "bodySizePt": 10,
+      "checkedCells": 14
+    },
+    "Fields": {
+      "bodySizePt": 10,
+      "checkedCells": 0
+    },
+    "START.HERE": {
+      "bodySizePt": 10,
+      "checkedCells": 0
+    }
+  },
+  "violations": {},
+  "examples": {},
+  "coverGeometry": {},
+  "scope": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.",
+  "printLayout": {
+    "pass": true,
+    "mismatchedParts": []
+  }
+}

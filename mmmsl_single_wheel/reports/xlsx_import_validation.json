@@ -1,0 +1,21 @@
+{
+  "validation": {
+    "valid": true,
+    "data_kind": "SIMULATED",
+    "measurement_count": 192,
+    "formation_count": 1,
+    "segment_count": 96,
+    "preserves_raw_decimals": true,
+    "production_connection": false
+  },
+  "import_receipt": {
+    "source_file": "MMMSL_Single_Wheel_Import_Template.xlsx",
+    "sha256": "5388c66daa4f0577f7fac68257087f7bd5de087170a15968f0ec1122306dd484",
+    "worksheet": "SIM_Example",
+    "input_rows": 192,
+    "unique_rows": 192,
+    "exact_duplicates_skipped": 0
+  },
+  "exactly_matches_csv_measurements": true,
+  "batch_file_sha256_meaning": "Declared original source hash; separate from this imported XLSX file hash."
+}

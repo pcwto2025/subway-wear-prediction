@@ -1,0 +1,1 @@
+﻿record_id,batch_id,inspection_id,formation_id,train_id,car_id,axle_no,side,wheelset_id,wheel_id,segment_id,odometer_epoch_id,measured_at,cumulative_mileage_km,diameter_mm,flange_thickness_mm,measurement_phase,data_kind,quality_status,profile_code,source_ref,inspector,notes

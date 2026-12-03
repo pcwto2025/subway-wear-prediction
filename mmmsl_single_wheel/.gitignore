@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+templates/previews/
+fixtures/import_simulated.sql
+reports/simulation_results.json
+results/postgres_execution.log

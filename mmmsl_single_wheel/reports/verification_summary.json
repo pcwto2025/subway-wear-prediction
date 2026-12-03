@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "python_version": "3.12.16",
+  "tests_run": 63,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "excel_formula_assertions": 51,
+  "excel_formula_engine": "@oai/artifact-tool",
+  "native_microsoft_excel_execution_verified": false,
+  "postgresql_execution_verified": false,
+  "postgresql_reason": "This offline runner does not execute PostgreSQL; consult results/postgres_execution.json from the separate isolated harness.",
+  "data_scope": "SIMULATED ONLY",
+  "engineering_conclusion": "No actual MMMSL wear rates, remaining service life or S1/S2 maintenance cycle established.",
+  "remote_repository_modified": false,
+  "production_database_connected": false
+}

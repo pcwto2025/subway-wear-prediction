@@ -1,0 +1,346 @@
+{
+  "status": "passed",
+  "engine": "@oai/artifact-tool",
+  "nativeExcelOpened": false,
+  "sourceFixture": "fixtures/simulated_measurements.csv",
+  "records": 192,
+  "wheels": 96,
+  "headers": [
+    "record_id",
+    "batch_id",
+    "inspection_id",
+    "formation_id",
+    "train_id",
+    "car_id",
+    "axle_no",
+    "side",
+    "wheelset_id",
+    "wheel_id",
+    "segment_id",
+    "odometer_epoch_id",
+    "measured_at",
+    "cumulative_mileage_km",
+    "diameter_mm",
+    "flange_thickness_mm",
+    "measurement_phase",
+    "data_kind",
+    "quality_status",
+    "profile_code",
+    "source_ref",
+    "inspector",
+    "notes"
+  ],
+  "assertions": [
+    {
+      "cell": "Simulation!C9",
+      "actual": 96,
+      "expected": 96,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F9",
+      "actual": 96,
+      "expected": 96,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F10",
+      "actual": 48,
+      "expected": 48,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C11",
+      "actual": 798.8,
+      "expected": 798.8,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!F11",
+      "actual": 29.5,
+      "expected": 29.5,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C12",
+      "actual": 29.5,
+      "expected": 29.5,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "S2_TARGET_MET",
+      "expected": "S2_TARGET_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F13",
+      "actual": "S1_TARGET_MET",
+      "expected": "S1_TARGET_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C14",
+      "actual": 96,
+      "expected": 96,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K30",
+      "actual": 1.2000000000000455,
+      "expected": 1.2,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!L30",
+      "actual": 1,
+      "expected": 1,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!J31",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J32",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J33",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J34",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J35",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K36",
+      "actual": 0,
+      "expected": 0,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!L36",
+      "actual": 0,
+      "expected": 0,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J37",
+      "actual": "INPUT_REQUIRED",
+      "expected": "INPUT_REQUIRED",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K37",
+      "actual": "n.a.",
+      "expected": "n.a.",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!E20",
+      "actual": "AT_LIMIT",
+      "expected": "AT_LIMIT",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F20",
+      "actual": "AT_LIMIT",
+      "expected": "AT_LIMIT",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!E21",
+      "actual": "BELOW_LIMIT",
+      "expected": "BELOW_LIMIT",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F22",
+      "actual": "BELOW_LIMIT",
+      "expected": "BELOW_LIMIT",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!G23",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!G20",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!G24",
+      "actual": "BELOW_S1_TARGET",
+      "expected": "BELOW_S1_TARGET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K20",
+      "actual": "TARGET_ONLY_NOT_MET",
+      "expected": "TARGET_ONLY_NOT_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K21",
+      "actual": "TARGET_ONLY_MET",
+      "expected": "TARGET_ONLY_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K30",
+      "actual": 0.6000000000000227,
+      "expected": 0.6,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!L30",
+      "actual": 0.5,
+      "expected": 0.5,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!C11",
+      "actual": 798.8,
+      "expected": 798.8,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!J30",
+      "actual": "INPUT_REQUIRED",
+      "expected": "INPUT_REQUIRED",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K30",
+      "actual": "n.a.",
+      "expected": "n.a.",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!J30",
+      "actual": "INVALID_INTERVAL",
+      "expected": "INVALID_INTERVAL",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "S2_TARGET_NOT_MET",
+      "expected": "S2_TARGET_NOT_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F9",
+      "actual": 95,
+      "expected": 95,
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "INCOMPLETE_OR_INVALID",
+      "expected": "INCOMPLETE_OR_INVALID",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F13",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!F13",
+      "actual": "BLOCKED_AT_LIMIT_REVIEW",
+      "expected": "BLOCKED_AT_LIMIT_REVIEW",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K43",
+      "actual": "INPUT_REQUIRED",
+      "expected": "INPUT_REQUIRED",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!M43",
+      "actual": "n.a.",
+      "expected": "n.a.",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "S2_TARGET_MET",
+      "expected": "S2_TARGET_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "S2_TARGET_MET",
+      "expected": "S2_TARGET_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K30",
+      "actual": 1.2000000000000455,
+      "expected": 1.2,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!C13",
+      "actual": "S2_TARGET_MET",
+      "expected": "S2_TARGET_MET",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K30",
+      "actual": 1.2000000000000455,
+      "expected": 1.2,
+      "tolerance": 1e-09
+    },
+    {
+      "cell": "Simulation!E21",
+      "actual": "BELOW_LIMIT",
+      "expected": "BELOW_LIMIT",
+      "tolerance": 0
+    },
+    {
+      "cell": "Simulation!K20",
+      "actual": "TARGET_ONLY_NOT_MET",
+      "expected": "TARGET_ONLY_NOT_MET",
+      "tolerance": 0
+    }
+  ],
+  "notes": [
+    "Excel desktop recalculation not exercised.",
+    "Source decimals stay text in Import/SIM_Example; formulas explicitly convert values for illustration.",
+    "Strict final numerical comparison is delegated to Python Decimal and PostgreSQL NUMERIC."
+  ]
+}
