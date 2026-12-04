@@ -5,8 +5,27 @@ from typing import List, Optional
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import String, select, func
+from sqlalchemy.exc import IntegrityError
 from app.models.vehicle import Vehicle
 from app.schemas.vehicle import VehicleCreate, VehicleUpdate
+
+
+class DuplicateVehicleCode(ValueError):
+    pass
+
+
+async def commit_vehicle(db: AsyncSession, vehicle: Vehicle):
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        # PostgreSQL checks both mirrored keys; SQLite uses the ORM key.
+        cause = getattr(exc.orig, "__cause__", None)
+        if (getattr(cause, "constraint_name", None) in {"vehicles_vehicle_code_key", "vehicles_vehicle_number_key", "ix_vehicles_vehicle_code"}
+                or str(exc.orig) == "UNIQUE constraint failed: vehicles.vehicle_code"):
+            raise DuplicateVehicleCode("Vehicle code already exists") from exc
+        raise
+    await db.refresh(vehicle)
 
 
 class VehicleService:
@@ -55,11 +74,6 @@ class VehicleService:
     @staticmethod
     async def create_vehicle(db: AsyncSession, vehicle_data: VehicleCreate) -> Vehicle:
         """创建车辆"""
-        # 检查车辆编号是否已存在
-        existing_vehicle = await VehicleService.get_vehicle_by_code(db, vehicle_data.vehicle_code)
-        if existing_vehicle:
-            raise ValueError(f"Vehicle with code {vehicle_data.vehicle_code} already exists")
-        
         vehicle = Vehicle(
             vehicle_code=vehicle_data.vehicle_code,
             model=vehicle_data.model,
@@ -71,8 +85,7 @@ class VehicleService:
         )
         
         db.add(vehicle)
-        await db.commit()
-        await db.refresh(vehicle)
+        await commit_vehicle(db, vehicle)
         
         return vehicle
 
@@ -83,12 +96,11 @@ class VehicleService:
         if not vehicle:
             return None
         
-        update_data = vehicle_data.dict(exclude_unset=True)
+        update_data = vehicle_data.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(vehicle, field, value)
         
-        await db.commit()
-        await db.refresh(vehicle)
+        await commit_vehicle(db, vehicle)
         
         return vehicle
 
