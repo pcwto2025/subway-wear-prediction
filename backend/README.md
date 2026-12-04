@@ -131,3 +131,13 @@ mypy app/
 ```sh
 DATABASE_URL=sqlite+aiosqlite:///:memory: python -m unittest discover -s tests
 ```
+
+### 旧版 PostgreSQL 车辆表升级
+
+`database/migrations/005_legacy_vehicle_api.sql` 适用于仍使用原始 `vehicle_number`、`line`、`commission_date` 和 `public.vehicle_status` 枚举的数据库。它在一个事务中补齐 API 别名并回填，保留已有视图与枚举。已使用新版初始化脚本的数据库无需执行。迁移需要该表和枚举的所有者权限，并短时获取表级排他锁。回填时间随数据量变化。
+
+在原库副本上以 `psql -X -v ON_ERROR_STOP=1 -f database/migrations/005_legacy_vehicle_api.sql` 执行；再从 backend 目录执行 `python -m app.bootstrap` 创建缺少的 ORM 表。已有旧版预测表时另行执行迁移 004，允许新预测使用空置信度。005 不执行单轮沙箱迁移 003。
+
+回归程序 `database/tests/legacy_vehicle_upgrade.py` 需要 asyncpg 和已加载原始模拟样例的专用数据库 `mmmsl_upgrade_test`。设置 `TEST_DATABASE_URL` 指向该测试库后运行。测试会实际应用迁移并写入模拟记录；应为每次测试准备新的数据库。升级结果保留历史字段中的空值，车辆登记仍使用原来的必填字段校验。
+
+已部署 R3 或旧版 005 的数据库，使用迁移 006 更新车辆别名冲突检查；006 可重复执行。新版初始化和新版 005 已包含同样的检查。车号、线路、投运日期的新旧字段可以单独写入；同时提交相互矛盾的值时拒绝整条写入。SQL INSERT 中省略的列与显式 NULL 在行触发器内相同，单侧非空按单侧写入处理。可在测试库用 psql 的 ON_ERROR_STOP 模式执行 database/tests/vehicle_alias_conflicts.sql 核验；该脚本结束时回滚测试写入。

@@ -10,7 +10,7 @@ import uuid
 
 from app.core.database import get_db
 from app.schemas.vehicle import Vehicle as VehicleSchema, VehicleCreate, VehicleUpdate
-from app.services.vehicle_service import VehicleService
+from app.services.vehicle_service import DuplicateVehicleCode, VehicleService
 
 router = APIRouter()
 
@@ -66,10 +66,8 @@ async def create_vehicle(vehicle: VehicleCreate, db: AsyncSession = Depends(get_
     try:
         created_vehicle = await VehicleService.create_vehicle(db, vehicle)
         return created_vehicle
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating vehicle: {str(e)}")
+    except DuplicateVehicleCode as exc:
+        raise HTTPException(status_code=409, detail="Vehicle code already exists") from exc
 
 
 @router.put("/{vehicle_id}", response_model=VehicleSchema)
@@ -80,7 +78,10 @@ async def update_vehicle(vehicle_id: str, vehicle: VehicleUpdate, db: AsyncSessi
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid vehicle ID format")
         
-    updated_vehicle = await VehicleService.update_vehicle(db, uuid_obj, vehicle)
+    try:
+        updated_vehicle = await VehicleService.update_vehicle(db, uuid_obj, vehicle)
+    except DuplicateVehicleCode as exc:
+        raise HTTPException(status_code=409, detail="Vehicle code already exists") from exc
     if not updated_vehicle:
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return updated_vehicle
