@@ -63,6 +63,9 @@ export interface Vehicle {
   lastMaintenanceDate?: string // 上次维护日期
   nextMaintenanceDate?: string // 下次维护日期
   maintenanceLevel?: string   // 维护等级 (日检/周检/月检/年检)
+  specialType?: SpecialMaintenanceVehicle['specialType']
+  maxSpeed?: number
+  workSpeed?: number
   specialFeatures?: string[]  // 特殊功能 (预留给特种车辆)
   notes?: string             // 备注
   createdAt?: string
@@ -156,26 +159,11 @@ export class CarriageNumberGenerator {
    * @param position 位置 (1-12)
    * @param formationType 编组类型
    */
-  static generate(trainNumber: number, position: number, formationType: '6编组' | '8编组' | '12编组'): string {
+  static generate(trainNumber: number, position: number, _formationType: '6编组' | '8编组' | '12编组'): string {
     const paddedTrain = trainNumber.toString().padStart(2, '0')
     const paddedPosition = position.toString().padStart(2, '0')
 
-    // 根据MMM-SL项目规则生成编号
-    // 奇数编组: N*2-1 (如: 01, 03, 05...)
-    // 偶数编组: 2*N (如: 02, 04, 06...)
-    let carriageCode: string
-
-    if (position % 2 === 1) {
-      // 奇数位置
-      const n = Math.ceil(position / 2)
-      carriageCode = `${paddedTrain}${(2 * n - 1).toString().padStart(2, '0')}`
-    } else {
-      // 偶数位置
-      const n = position / 2
-      carriageCode = `${paddedTrain}${(2 * n).toString().padStart(2, '0')}`
-    }
-
-    return `SL${carriageCode}`
+    return `SL${paddedTrain}${paddedPosition}`
   }
 
   /**

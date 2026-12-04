@@ -1,7 +1,7 @@
 """
 预测相关的Pydantic模型
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import date, datetime
 from uuid import UUID
@@ -17,7 +17,10 @@ class WearPredictionBase(BaseModel):
     remaining_life_days: int
     remaining_life_mileage: float
     replacement_date: date
-    confidence_score: float
+    confidence_score: Optional[float]
+    last_rewheeling_date: Optional[date] = None
+    current_mileage: Optional[float] = None
+    next_rewheeling_mileage: Optional[float] = None
     prediction_horizon_days: Optional[int] = 180
 
 
@@ -45,21 +48,25 @@ class WearPrediction(WearPredictionBase):
 
 class PredictionRequest(BaseModel):
     vehicle_id: str
-    prediction_horizon_days: int = 180
+    prediction_horizon_days: int = Field(180, ge=1, le=2147483647)
+    daily_mileage_km: float = Field(50.0, gt=0, allow_inf_nan=False)
 
 
 class PredictionResponse(BaseModel):
+    result_scope: str = "LEGACY_SIMULATION_ONLY"
+    daily_mileage_km: float
     vehicle_id: str
     prediction_date: datetime
     risk_level: str
-    overall_confidence: float
+    overall_confidence: Optional[float]
     predictions: List[WearPrediction]
     maintenance_recommendations: List[dict]
 
 
 class BatchPredictionRequest(BaseModel):
     vehicle_ids: List[str]
-    prediction_horizon_days: int = 180
+    prediction_horizon_days: int = Field(180, ge=1, le=2147483647)
+    daily_mileage_km: float = Field(50.0, gt=0, allow_inf_nan=False)
 
 
 class WearTrendDataBase(BaseModel):
@@ -84,7 +91,7 @@ class WearTrendData(WearTrendDataBase):
 class PredictionResultBase(BaseModel):
     vehicle_id: UUID
     risk_level: str
-    overall_confidence: float
+    overall_confidence: Optional[float]
     total_predictions: int
     maintenance_priority: str
     next_maintenance_date: Optional[date] = None

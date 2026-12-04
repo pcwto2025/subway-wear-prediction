@@ -14,7 +14,7 @@ export function useI18n() {
    * @returns Formatted message
    */
   const tm = (key: string, params?: Record<string, any>) => {
-    return i18n.t(key, params)
+    return i18n.t(key, params ?? {})
   }
 
   /**

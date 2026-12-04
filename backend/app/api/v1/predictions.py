@@ -2,17 +2,13 @@
 
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel
-from typing import List, Optional
-from datetime import date, datetime
-import random
-from uuid import UUID
+from datetime import datetime
+import logging
 
 from app.core.database import get_db
-from app.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, WearTrendData
-from app.services.prediction_service import PredictionService
+from app.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest
+from app.services.prediction_service import PredictionService, PredictionInputError, VehicleNotFound
 from app.models.vehicle import Vehicle
-from app.models.prediction import WearTrendData as WearTrendDataModel
 
 router = APIRouter()
 
@@ -25,10 +21,11 @@ async def predict_single_vehicle(
     """单车磨耗预测"""
     try:
         predictions, risk_level, overall_confidence, recommendations = await PredictionService.calculate_prediction(
-            db, request.vehicle_id, request.prediction_horizon_days
+            db, request.vehicle_id, request.prediction_horizon_days, request.daily_mileage_km
         )
 
-        return PredictionResponse(
+        response = PredictionResponse(
+            daily_mileage_km=request.daily_mileage_km,
             vehicle_id=request.vehicle_id,
             prediction_date=datetime.now(),
             risk_level=risk_level,
@@ -36,10 +33,15 @@ async def predict_single_vehicle(
             predictions=predictions,
             maintenance_recommendations=recommendations
         )
-    except ValueError as e:
+        await db.commit()
+        return response
+    except VehicleNotFound as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except PredictionInputError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
+        logging.getLogger(__name__).exception("Vehicle prediction failed")
+        raise HTTPException(status_code=500, detail="Prediction failed") from e
 
 
 @router.post("/batch")
@@ -49,21 +51,27 @@ async def predict_batch_vehicles(
 ):
     """批量车辆预测"""
     results = []
+    failures = []
     for vehicle_id in request.vehicle_ids:
         try:
             # 为每辆车进行预测
             single_request = PredictionRequest(
                 vehicle_id=vehicle_id,
-                prediction_horizon_days=request.prediction_horizon_days
+                prediction_horizon_days=request.prediction_horizon_days,
+                daily_mileage_km=request.daily_mileage_km
             )
             result = await predict_single_vehicle(single_request, db)
             results.append(result)
-        except Exception:
-            # 如果某辆车预测失败，记录错误但继续处理其他车辆
-            continue
+        except HTTPException as error:
+            await db.rollback()
+            failures.append({"vehicle_id": vehicle_id, "status_code": error.status_code, "reason": error.detail})
 
     return {
         "total": len(results),
+        "requested": len(request.vehicle_ids),
+        "failed": len(failures),
+        "failures": failures,
+        "result_scope": "LEGACY_SIMULATION_ONLY",
         "predictions": results,
         "summary": {
             "high_risk": sum(1 for r in results if r.risk_level == "high"),

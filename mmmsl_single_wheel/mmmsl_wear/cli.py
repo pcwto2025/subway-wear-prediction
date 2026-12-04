@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .backtest import evaluate_backtest
 from .importer import export_sandbox_sql, load_json, load_measurements
 from .model import (Controls, ValidationError, analyze_wheel_history, decimal_value,
                     evaluate_snapshot, evaluate_strategy_distances, json_safe, segment_histories)
@@ -42,7 +43,7 @@ def build_report(records, manifest, controls, inspection_id, horizon_km=None):
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description='MMMSL offline measurement validation and simulated forecasting')
-    parser.add_argument('command', choices=('validate', 'analyze', 'export-sql'))
+    parser.add_argument('command', choices=('validate', 'analyze', 'backtest', 'export-sql'))
     parser.add_argument('--input', required=True, type=Path)
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--kind', required=True, choices=('SIMULATED', 'OBSERVED'))
@@ -58,6 +59,12 @@ def main(argv=None) -> int:
         validation = validate_dataset(records, manifest, args.kind)
         if args.command == 'validate':
             result = {'validation': validation, 'import_receipt': receipt}
+        elif args.command == 'backtest':
+            if args.horizon_km is not None or args.inspection is not None:
+                raise ValidationError('backtest evaluates consecutive inspections at their recorded mileage')
+            controls = Controls.from_dict(load_json(args.controls))
+            result = evaluate_backtest(records, manifest, controls)
+            result['import_receipt'] = receipt
         elif args.command == 'export-sql':
             result = export_sandbox_sql(records, manifest)
         else:
