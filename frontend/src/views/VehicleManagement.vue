@@ -114,7 +114,7 @@
           新增车辆
         </el-button>
         <el-button type="success" @click="handleAddSpecial">
-          <el-icon><Truck /></el-icon>
+          <el-icon><Van /></el-icon>
           新增特种车辆
         </el-button>
         <el-button @click="handleBatchOperation">
@@ -281,13 +281,14 @@ import {
   Search,
   Refresh,
   Plus,
-  Truck,
   Operation,
   Download
 } from '@element-plus/icons-vue'
 import VehicleFormDialog from '@/components/VehicleFormDialog.vue'
 import VehicleDetail from '@/components/VehicleDetail.vue'
-import type { Vehicle, VehicleSearchParams, VehicleType } from '@/types/vehicle'
+import type { Vehicle, VehicleSearchParams } from '@/types/vehicle'
+
+import { VehicleType, VehicleStatus, CarriageType } from '@/types/vehicle'
 
 // 模拟数据
 const mockVehicles: Vehicle[] = [
@@ -295,14 +296,14 @@ const mockVehicles: Vehicle[] = [
     id: '1',
     trainNumber: 'Tr01',
     projectCode: 'MMM-SL',
-    vehicleType: 'passenger',
+    vehicleType: VehicleType.PASSENGER,
     formation: {
       formationType: '12编组',
       carriages: Array.from({ length: 12 }, (_, i) => ({
         carriageNumber: `SL01${String(i + 1).padStart(2, '0')}`,
-        carriageType: i === 0 ? 'MC1' : i === 11 ? 'MC2' : i % 3 === 0 ? 'MP' : i % 2 === 0 ? 'M' : 'T',
+        carriageType: i === 0 ? CarriageType.MC1 : i === 11 ? CarriageType.MC2 : i % 3 === 0 ? CarriageType.MP : i % 2 === 0 ? CarriageType.M : CarriageType.T,
         position: i + 1,
-        status: 'in_service'
+        status: VehicleStatus.IN_SERVICE
       }))
     },
     line: '1号线',
@@ -311,7 +312,7 @@ const mockVehicles: Vehicle[] = [
     manufactureDate: '2022-01-15',
     commissionDate: '2022-03-01',
     totalMileage: 45230.5,
-    status: 'in_service',
+    status: VehicleStatus.IN_SERVICE,
     maintenanceLevel: 'monthly',
     lastMaintenanceDate: '2024-01-15',
     nextMaintenanceDate: '2024-02-15'
@@ -515,7 +516,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .vehicle-management {
   padding: 20px;
 

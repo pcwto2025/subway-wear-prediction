@@ -1,0 +1,12 @@
+{
+  "status": "NOT_RUN",
+  "scope": "SIMULATED SOFTWARE TEST ONLY",
+  "image": "postgres:15-alpine",
+  "database": "mmmsl_test",
+  "upstream_commit": "be68ae3a714ed1bbca8197b91f115e6f9303c1fe",
+  "started_at": "2026-12-03T21:21:41.190066+00:00",
+  "steps": [],
+  "postgres_executed": false,
+  "reason": "Docker executable unavailable. PostgreSQL migration and regression were not executed.",
+  "finished_at": "2026-12-03T21:21:41.190404+00:00"
+}

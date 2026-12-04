@@ -2,9 +2,9 @@
   <div class="maintenance-container">
     <!-- Header -->
     <div class="page-header">
-      <h1>维护管理</h1>
+      <h1>维护管理（演示）</h1>
       <div class="header-actions">
-        <el-button type="primary" @click="showCreateDialog = true">
+        <el-button type="primary" @click="resetForm(); showCreateDialog = true">
           <el-icon><Plus /></el-icon>
           创建维护计划
         </el-button>
@@ -125,7 +125,7 @@
 
       <el-tab-pane label="维护历史" name="history">
         <!-- History Table -->
-        <el-table :data="maintenanceHistory" v-loading="loading" style="width: 100%">
+        <el-table :data="maintenanceHistory" empty-text="当前演示服务未提供维护历史记录" v-loading="loading" style="width: 100%">
           <el-table-column prop="record_id" label="记录编号" width="120" />
           <el-table-column prop="vehicle_number" label="车辆编号" width="120" />
           <el-table-column label="维护类型" width="120">
@@ -225,7 +225,7 @@
               v-for="vehicle in vehicleList"
               :key="vehicle.number"
               :label="vehicle.number"
-              :value="vehicle.number"
+              :value="vehicle.id"
             />
           </el-select>
         </el-form-item>
@@ -317,11 +317,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Download } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
-import dayjs from 'dayjs'
 import api from '@/api'
 
 // State
@@ -343,7 +342,7 @@ const totalCount = ref(0)
 
 // Data
 const maintenancePlans = ref<any[]>([])
-const maintenanceHistory = ref<any[]>([])
+const maintenanceHistory: never[] = []
 const vehicleList = ref<any[]>([])
 const selectedPlans = ref<any[]>([])
 const currentPlan = ref<any>({})
@@ -360,6 +359,25 @@ const planForm = reactive({
   estimated_cost: 5000,
   description: ''
 })
+
+interface MaintenancePlan {
+  id: string
+  vehicle_id: string
+  plan_date: string
+  plan_type: string
+  component_type: string
+  action_required: string
+  estimated_downtime_hours: number
+  estimated_cost: number
+  priority: string
+  status: string
+}
+
+function planPayload(row: typeof planForm & { component_type?: string }, status: string, component = row.component_type || 'general') {
+  return { vehicle_id: row.vehicle_number, plan_date: row.scheduled_date, plan_type: row.type,
+    component_type: component, action_required: row.description, estimated_downtime_hours: row.estimated_hours,
+    estimated_cost: row.estimated_cost, priority: row.priority, status }
+}
 
 const planRules = {
   vehicle_number: [
@@ -393,10 +411,11 @@ const fetchMaintenancePlans = async () => {
   loading.value = true
   try {
     const params: any = {
+      include_total: true,
       page: currentPage.value,
       page_size: pageSize.value
     }
-    if (filterStatus.value) params.status = filterStatus.value
+    if (filterStatus.value) params.status = filterStatus.value === 'pending' ? 'planned' : filterStatus.value
     if (filterPriority.value) params.priority = filterPriority.value
     if (filterDateRange.value) {
       params.start_date = filterDateRange.value[0]
@@ -404,30 +423,17 @@ const fetchMaintenancePlans = async () => {
     }
 
     const response = await api.maintenance.getPlans(params)
-    maintenancePlans.value = response.data.items
-    totalCount.value = response.data.total
+    maintenancePlans.value = response.items.map((plan: MaintenancePlan) => ({
+      plan_id: plan.id, vehicle_number: plan.vehicle_id, scheduled_date: plan.plan_date,
+      type: plan.plan_type, description: plan.action_required, component_type: plan.component_type,
+      estimated_hours: plan.estimated_downtime_hours, estimated_cost: plan.estimated_cost,
+      priority: plan.priority, status: plan.status === 'planned' ? 'pending' : plan.status
+    }))
+    totalCount.value = response.total
   } catch (error) {
     console.error('Failed to fetch maintenance plans:', error)
-    // Use mock data
-    maintenancePlans.value = generateMockPlans()
-    totalCount.value = 50
-  } finally {
-    loading.value = false
-  }
-}
-
-const fetchMaintenanceHistory = async () => {
-  loading.value = true
-  try {
-    const response = await api.maintenance.getHistory({
-      page: 1,
-      page_size: 50
-    })
-    maintenanceHistory.value = response.data.items
-  } catch (error) {
-    console.error('Failed to fetch maintenance history:', error)
-    // Use mock data
-    maintenanceHistory.value = generateMockHistory()
+    maintenancePlans.value = []
+    totalCount.value = 0
   } finally {
     loading.value = false
   }
@@ -435,68 +441,18 @@ const fetchMaintenanceHistory = async () => {
 
 const fetchVehicles = async () => {
   try {
-    const response = await api.vehicles.getList({ page: 1, page_size: 100 })
-    vehicleList.value = response.data.items
+    const response = await api.vehicle.getList({ page: 1, page_size: 100 })
+    vehicleList.value = response.items.map((v: { id: string; vehicle_code: string }) => ({ id: v.id, number: v.vehicle_code }))
   } catch (error) {
     console.error('Failed to fetch vehicles:', error)
-    // Use mock data
-    vehicleList.value = [
-      { number: 'A001', model: 'CRH380A' },
-      { number: 'A002', model: 'CRH380A' },
-      { number: 'B001', model: 'CRH380B' },
-      { number: 'B002', model: 'CRH380B' }
-    ]
+    vehicleList.value = []
   }
-}
-
-const generateMockPlans = () => {
-  const plans = []
-  const statuses = ['pending', 'in_progress', 'completed', 'cancelled']
-  const types = ['routine', 'scheduled', 'repair', 'overhaul']
-  const priorities = ['urgent', 'high', 'medium', 'low']
-
-  for (let i = 1; i <= 20; i++) {
-    plans.push({
-      plan_id: `MP${String(i).padStart(5, '0')}`,
-      vehicle_number: `A${String(Math.ceil(Math.random() * 10)).padStart(3, '0')}`,
-      type: types[Math.floor(Math.random() * types.length)],
-      priority: priorities[Math.floor(Math.random() * priorities.length)],
-      scheduled_date: dayjs().add(Math.floor(Math.random() * 30), 'day').format('YYYY-MM-DD'),
-      status: statuses[Math.floor(Math.random() * statuses.length)],
-      estimated_hours: Math.floor(Math.random() * 20) + 2,
-      estimated_cost: Math.floor(Math.random() * 50000) + 5000,
-      created_at: dayjs().subtract(Math.floor(Math.random() * 7), 'day').format('YYYY-MM-DD HH:mm:ss'),
-      description: '例行维护检查，包括制动系统、转向架、电气系统等'
-    })
-  }
-  return plans
-}
-
-const generateMockHistory = () => {
-  const history = []
-  const types = ['routine', 'scheduled', 'repair', 'overhaul']
-
-  for (let i = 1; i <= 30; i++) {
-    history.push({
-      record_id: `MR${String(i).padStart(5, '0')}`,
-      vehicle_number: `A${String(Math.ceil(Math.random() * 10)).padStart(3, '0')}`,
-      type: types[Math.floor(Math.random() * types.length)],
-      executed_date: dayjs().subtract(Math.floor(Math.random() * 60), 'day').format('YYYY-MM-DD'),
-      actual_hours: Math.floor(Math.random() * 20) + 2,
-      actual_cost: Math.floor(Math.random() * 50000) + 5000,
-      technician: `技术员${Math.ceil(Math.random() * 5)}`,
-      result: Math.random() > 0.2 ? 'success' : 'partial',
-      notes: '维护工作已完成，所有系统运行正常'
-    })
-  }
-  return history
 }
 
 const handleTabChange = () => {
   if (activeTab.value === 'plans') {
     fetchMaintenancePlans()
-  } else if (activeTab.value === 'history') {
-    fetchMaintenanceHistory()
+
   } else if (activeTab.value === 'statistics') {
     initCharts()
   }
@@ -528,7 +484,10 @@ const viewPlanDetail = (row: any) => {
 
 const editPlan = (row: any) => {
   isEdit.value = true
-  Object.assign(planForm, row)
+  currentPlan.value = row
+  for (const key of Object.keys(planForm)) {
+    Object.assign(planForm, { [key]: row[key] })
+  }
   showCreateDialog.value = true
 }
 
@@ -540,7 +499,7 @@ const executePlan = async (row: any) => {
       type: 'warning'
     })
 
-    await api.maintenance.executePlan(row.plan_id)
+    await api.maintenance.updatePlan(row.plan_id, planPayload(row, 'in_progress'))
     ElMessage.success('维护计划已开始执行')
     fetchMaintenancePlans()
   } catch (error) {
@@ -558,7 +517,7 @@ const cancelPlan = async (row: any) => {
       type: 'warning'
     })
 
-    await api.maintenance.cancelPlan(row.plan_id)
+    await api.maintenance.updatePlan(row.plan_id, planPayload(row, 'cancelled'))
     ElMessage.success('维护计划已取消')
     fetchMaintenancePlans()
   } catch (error) {
@@ -578,10 +537,10 @@ const submitPlanForm = async () => {
     await planFormRef.value.validate()
 
     if (isEdit.value) {
-      await api.maintenance.updatePlan(currentPlan.value.plan_id, planForm)
+      await api.maintenance.updatePlan(currentPlan.value.plan_id, planPayload(planForm, 'planned', currentPlan.value.component_type))
       ElMessage.success('维护计划更新成功')
     } else {
-      await api.maintenance.createPlan(planForm)
+      await api.maintenance.createPlan(planPayload(planForm, 'planned'))
       ElMessage.success('维护计划创建成功')
     }
 
@@ -703,6 +662,9 @@ const initCharts = () => {
 // Helper functions
 const getMaintenanceTypeName = (type: string) => {
   const types: Record<string, string> = {
+    predictive: '预测性维护',
+    preventive: '预防性维护',
+    corrective: '纠正性维护',
     routine: '日常检修',
     scheduled: '定期保养',
     repair: '故障维修',

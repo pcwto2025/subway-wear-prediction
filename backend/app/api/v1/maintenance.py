@@ -18,7 +18,7 @@ class MaintenancePlan(BaseModel):
     component_type: str
     action_required: str
     estimated_cost: float
-    estimated_downtime_hours: int
+    estimated_downtime_hours: float
     status: str = "planned"  # planned, in_progress, completed, cancelled
 
 
@@ -32,46 +32,62 @@ class MaintenanceSuggestion(BaseModel):
     reason: str
 
 
-@router.get("/plans", response_model=List[MaintenancePlan])
+_seed_plans = [
+    MaintenancePlan(
+        id=str(uuid.uuid4()),
+        vehicle_id="vehicle-001",
+        plan_date=date(2024, 2, 15),
+        plan_type="predictive",
+        priority="high",
+        component_type="brake_pad",
+        action_required="更换前轮制动片",
+        estimated_cost=3500,
+        estimated_downtime_hours=4,
+        status="planned"
+    ),
+    MaintenancePlan(
+        id=str(uuid.uuid4()),
+        vehicle_id="vehicle-002",
+        plan_date=date(2024, 2, 20),
+        plan_type="preventive",
+        priority="medium",
+        component_type="wheelset",
+        action_required="轮对镟修",
+        estimated_cost=15000,
+        estimated_downtime_hours=8,
+        status="planned"
+    ),
+]
+
+# Single-process demo data, reset on application restart.
+plans_by_id = {plan.id: plan for plan in _seed_plans}
+
+
+class PlanPage(BaseModel):
+    items: List[MaintenancePlan]
+    total: int
+
+
+@router.get("/plans", response_model=List[MaintenancePlan] | PlanPage)
 async def get_maintenance_plans(
     vehicle_id: Optional[str] = None,
     status: Optional[str] = None,
     priority: Optional[str] = None,
+    include_total: bool = False,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100)
 ):
     """获取维护计划列表"""
 
     # 模拟维护计划数据
-    mock_plans = [
-        MaintenancePlan(
-            id=str(uuid.uuid4()),
-            vehicle_id="vehicle-001",
-            plan_date=date(2024, 2, 15),
-            plan_type="predictive",
-            priority="high",
-            component_type="brake_pad",
-            action_required="更换前轮制动片",
-            estimated_cost=3500,
-            estimated_downtime_hours=4,
-            status="planned"
-        ),
-        MaintenancePlan(
-            id=str(uuid.uuid4()),
-            vehicle_id="vehicle-002",
-            plan_date=date(2024, 2, 20),
-            plan_type="preventive",
-            priority="medium",
-            component_type="wheelset",
-            action_required="轮对镟修",
-            estimated_cost=15000,
-            estimated_downtime_hours=8,
-            status="planned"
-        ),
-    ]
-
     # 过滤
-    filtered = mock_plans
+    filtered = list(plans_by_id.values())
+    if start_date:
+        filtered = [p for p in filtered if p.plan_date >= start_date]
+    if end_date:
+        filtered = [p for p in filtered if p.plan_date <= end_date]
     if vehicle_id:
         filtered = [p for p in filtered if p.vehicle_id == vehicle_id]
     if status:
@@ -83,26 +99,33 @@ async def get_maintenance_plans(
     start = (page - 1) * page_size
     end = start + page_size
 
-    return filtered[start:end]
+    items = filtered[start:end]
+    return PlanPage(items=items, total=len(filtered)) if include_total else items
 
 
 @router.post("/plans", response_model=MaintenancePlan)
 async def create_maintenance_plan(plan: MaintenancePlan):
     """创建维护计划"""
     plan.id = str(uuid.uuid4())
+    plans_by_id[plan.id] = plan
     return plan
 
 
 @router.put("/plans/{plan_id}", response_model=MaintenancePlan)
 async def update_maintenance_plan(plan_id: str, plan: MaintenancePlan):
     """更新维护计划"""
+    if plan_id not in plans_by_id:
+        raise HTTPException(404, "Unknown maintenance plan")
     plan.id = plan_id
+    plans_by_id[plan_id] = plan
     return plan
 
 
 @router.delete("/plans/{plan_id}")
 async def delete_maintenance_plan(plan_id: str):
     """删除维护计划"""
+    if plans_by_id.pop(plan_id, None) is None:
+        raise HTTPException(404, "Unknown maintenance plan")
     return {"message": f"Plan {plan_id} deleted successfully"}
 
 

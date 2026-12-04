@@ -1,0 +1,25 @@
+{
+  "review_date": "2026-12-04",
+  "reviewer": "independent control-review agent",
+  "suite": "test_independent_controls.py",
+  "tests_run": 36,
+  "passed": 36,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "success": true,
+  "data_kind": "SIMULATED",
+  "postgresql_executed": false,
+  "production_database_connected": false,
+  "remote_repository_modified": false,
+  "source_sha256": {
+    "mmmsl_wear/model.py": "54810ac49410769633bc2e37de949ab758115c3e9cbe1667a4f94cd5a6900007",
+    "mmmsl_wear/validation.py": "a511aaf3295ba3fd355d9455fd8e3315d077fdbdeb666682a57916834f959872",
+    "mmmsl_wear/importer.py": "338d6461907d8107cb05a1ce2ad12860dc15a1db090f4574246bf57fe7acaf34",
+    "config/control_profile.json": "91d14d8b463d04c42ba81b2d26609e523096a67458d5f76ef93deaaca3c15e58",
+    "fixtures/simulation_manifest.json": "da7d8d1295486029a73fa4a6dcf48229986e680c5dbc45aec8d09e8add53df5a",
+    "fixtures/simulated_measurements.csv": "87e569f0315f26f8b267c787660e5e2af14ff4c1c68722f08d880b7079b97b5d",
+    "tests/test_independent_controls.py": "ef2ed308333040acde4bf157ff7634a80e9b6706c91b86f282373b541f3d629a"
+  },
+  "final_review_note": "Reviewed zero-duration inspection at parent closure: old closed-segment PRE_REPROFILE point allowed; IN_SERVICE still rejected by segment interval. Independent 36-test suite rerun after this change."
+}

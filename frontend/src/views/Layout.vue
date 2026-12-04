@@ -23,7 +23,7 @@
 
         <el-menu-item index="/vehicles">
           <el-icon><Van /></el-icon>
-          <template #title>车辆管理</template>
+          <template #title>车辆管理（演示）</template>
         </el-menu-item>
 
         <el-menu-item index="/prediction">
@@ -34,6 +34,11 @@
         <el-menu-item index="/maintenance">
           <el-icon><Tools /></el-icon>
           <template #title>维护管理</template>
+        </el-menu-item>
+
+        <el-menu-item index="/overhaul">
+          <el-icon><Calendar /></el-icon>
+          <template #title>大修管理（演示）</template>
         </el-menu-item>
 
         <el-menu-item index="/reports">
@@ -60,6 +65,7 @@
         </div>
 
         <div class="header-right">
+          <LanguageSwitcher />
           <el-dropdown>
             <div class="user-info">
               <el-avatar :size="32">
@@ -94,6 +100,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { ElMessage } from 'element-plus'
 
 const route = useRoute()

@@ -347,8 +347,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, toRaw, computed, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import {
   Vehicle,
@@ -361,7 +361,7 @@ import {
 
 const props = defineProps<{
   modelValue: boolean
-  vehicle?: Vehicle
+  vehicle?: Vehicle | null
   existingTrainNumbers?: string[]
 }>()
 
@@ -379,7 +379,7 @@ const dialogVisible = computed({
 const isEdit = computed(() => !!props.vehicle?.id)
 
 // 表单数据
-const formData = reactive<Vehicle>({
+const emptyVehicle = (): Vehicle => ({
   trainNumber: '',
   projectCode: 'MMM-SL',
   vehicleType: VehicleType.PASSENGER,
@@ -403,6 +403,8 @@ const formData = reactive<Vehicle>({
   specialFeatures: []
 })
 
+const formData = ref<Vehicle>(emptyVehicle())
+
 // 表单验证规则
 const rules: FormRules = {
   vehicleType: [
@@ -411,7 +413,7 @@ const rules: FormRules = {
   trainNumber: [
     { required: true, message: '请选择列车编号', trigger: 'change' },
     {
-      validator: (rule, value, callback) => {
+      validator: (_rule, value, callback) => {
         if (!VehicleUtils.validateTrainNumber(value)) {
           callback(new Error('列车编号格式不正确'))
         } else {
@@ -462,14 +464,14 @@ const handleFormationChange = (formationType: string) => {
   const carriageCount = formationType === '6编组' ? 6 : formationType === '8编组' ? 8 : 12
 
   // 调整车厢数组长度
-  if (formData.formation.carriages.length > carriageCount) {
-    formData.formation.carriages = formData.formation.carriages.slice(0, carriageCount)
+  if (formData.value.formation.carriages.length > carriageCount) {
+    formData.value.formation.carriages = formData.value.formation.carriages.slice(0, carriageCount)
   } else {
-    while (formData.formation.carriages.length < carriageCount) {
-      formData.formation.carriages.push({
+    while (formData.value.formation.carriages.length < carriageCount) {
+      formData.value.formation.carriages.push({
         carriageNumber: '',
         carriageType: CarriageType.T,
-        position: formData.formation.carriages.length + 1,
+        position: formData.value.formation.carriages.length + 1,
         status: VehicleStatus.IN_SERVICE
       })
     }
@@ -478,21 +480,21 @@ const handleFormationChange = (formationType: string) => {
 
 // 自动生成编组
 const autoGenerateFormation = () => {
-  if (!formData.trainNumber) {
+  if (!formData.value.trainNumber) {
     ElMessage.warning('请先选择列车编号')
     return
   }
 
-  const trainNum = parseInt(formData.trainNumber.replace('Tr', ''))
+  const trainNum = parseInt(formData.value.trainNumber.replace('Tr', ''))
   const carriages = CarriageNumberGenerator.generateFormation(trainNum, '12编组')
 
   // 复制制造商和日期到每个车厢
   carriages.forEach(carriage => {
-    carriage.manufacturer = formData.manufacturer
-    carriage.manufactureDate = formData.manufactureDate
+    carriage.manufacturer = formData.value.manufacturer
+    carriage.manufactureDate = formData.value.manufactureDate
   })
 
-  formData.formation.carriages = carriages
+  formData.value.formation.carriages = carriages
   ElMessage.success('已自动生成12编组车厢编号')
 }
 
@@ -501,7 +503,7 @@ const handleSubmit = async () => {
   await formRef.value?.validate((valid) => {
     if (valid) {
       // 验证车厢编号
-      const invalidCarriages = formData.formation.carriages.filter(
+      const invalidCarriages = formData.value.formation.carriages.filter(
         c => c.carriageNumber && !VehicleUtils.validateCarriageNumber(c.carriageNumber)
       )
 
@@ -510,7 +512,7 @@ const handleSubmit = async () => {
         return
       }
 
-      emit('save', { ...formData })
+      emit('save', structuredClone(toRaw(formData.value)))
       ElMessage.success(isEdit.value ? '更新成功' : '创建成功')
       handleClose()
     }
@@ -519,26 +521,18 @@ const handleSubmit = async () => {
 
 // 关闭对话框
 const handleClose = () => {
-  formRef.value?.resetFields()
+  formRef.value?.clearValidate()
   dialogVisible.value = false
 }
 
-// 监听vehicle属性变化，填充表单
-watch(() => props.vehicle, (newVal) => {
-  if (newVal && isEdit.value) {
-    Object.assign(formData, newVal)
-  }
-}, { immediate: true })
-
-// 初始化编组
-watch(dialogVisible, (val) => {
-  if (val && !isEdit.value) {
-    handleFormationChange('12编组')
-  }
+watch(dialogVisible, open => {
+  if (!open) return
+  formData.value = { ...emptyVehicle(), ...(props.vehicle ? JSON.parse(JSON.stringify(props.vehicle)) : {}) }
+  if (!isEdit.value) handleFormationChange(formData.value.formation.formationType)
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .vehicle-form {
   .form-section {
     margin-bottom: 20px;

@@ -57,7 +57,7 @@ services:
       # redis:  # Uncomment when using Redis
       #   condition: service_healthy
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: ["sh", "-ec", "python -m app.bootstrap && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
 
   # Frontend
   frontend:
@@ -71,7 +71,7 @@ services:
       - ./frontend:/app
       - /app/node_modules
     environment:
-      - VITE_API_URL=http://localhost:8000
+      - API_PROXY_TARGET=http://backend:8000
     restart: unless-stopped
     command: npm run dev -- --host 0.0.0.0
 

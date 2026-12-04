@@ -294,3 +294,15 @@ MIT License
 - 🎉 初始版本发布
 - 📊 基础磨耗预测功能
 - 📈 数据可视化仪表板
+
+## MMMSL 单轮磨耗模型与隔离验证
+
+[mmmsl_single_wheel/README.md](mmmsl_single_wheel/README.md) 提供独立单轮身份与测量历史模型、PostgreSQL 沙箱迁移、Excel 导入模板和模拟测试。进入该目录使用 Python 3.10+ 标准库运行：
+
+```bash
+cd mmmsl_single_wheel
+python3 scripts/verify_sha256.py
+python3 scripts/run_simulation.py
+```
+
+已记录63项Python测试和51项工作簿断言通过。PostgreSQL执行尚未验证，旧API和前端尚未接入；参数与结果的适用范围见[审查范围](mmmsl_single_wheel/PR_SCOPE.md)。该模块不连接生产数据库，模拟结果不构成运用放行或维修周期结论。

@@ -1,0 +1,36 @@
+name: Validate Compose and PostgreSQL
+on:
+  push:
+    branches: [iteration/mmmsl-mileage-backtest]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PostgreSQL 15 single-wheel migration and rollback
+        working-directory: mmmsl_single_wheel
+        run: |
+          python3 -m mmmsl_wear export-sql --input fixtures/simulated_measurements.csv --manifest fixtures/simulation_manifest.json --kind SIMULATED --output fixtures/import_simulated.sql
+          python3 scripts/run_postgres_sandbox.py
+      - name: Build and start the application on a fresh database
+        run: docker compose up -d --build postgres backend frontend
+      - name: Check HTTP, database-backed vehicle listing and migration 004
+        run: |
+          set -eu
+          curl -fsS --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 http://localhost:8000/health
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:3000/ >/dev/null
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:3000/api/v1/vehicles/ > /tmp/vehicles.json
+          python3 -c 'import json; data=json.load(open("/tmp/vehicles.json")); assert data["total"] == 5 and len(data["items"]) == 5'
+          curl -fsS -H 'Content-Type: application/json' -d '{"vehicle_code":"SIM-DEPLOY","model":"SIM","line_number":"SIM","manufacture_date":"2020-01-01","commissioning_date":"2020-02-01","total_mileage":0,"status":"active"}' http://localhost:3000/api/v1/vehicles/ >/tmp/created.json
+          python3 -c 'import json; assert json.load(open("/tmp/created.json"))["vehicle_code"] == "SIM-DEPLOY"'
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U subway_user -d subway_wear_db < database/migrations/004_legacy_prediction_confidence.sql
+      - if: failure()
+        run: docker compose logs --tail 100 postgres backend frontend
+      - if: always()
+        run: docker compose down -v

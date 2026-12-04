@@ -1,0 +1,24 @@
+{
+  "profile_id": "MMMSL-USER-UNVERIFIED-v1",
+  "parameter_status": "UNVERIFIED",
+  "simulation_only": true,
+  "diameter_min_mm": "770",
+  "flange_min_mm": "23",
+  "s1_control_mm": "24",
+  "s2_right_mean_mm": "28",
+  "max_snapshot_span_hours": "24",
+  "max_snapshot_mileage_spread_km": "0",
+  "max_forecast_horizon_km": null,
+  "source_ref": "User-provided MMMSL project history; controlled OEM/MMMSL document not supplied or verified.",
+  "notes": {
+    "diameter_min_mm": "Raw value <770 below stated minimum; =770 at limit, zero margin; never round before comparison.",
+    "flange_min_mm": "Raw value <23 below stated limit; =23 at limit, zero margin.",
+    "s1_control_mm": "Single-wheel control target; =24 is at control, <24 below control, distinct from <23 limit.",
+    "s2_right_mean_mm": "Whole-formation right-side arithmetic mean must be strictly >28; individual-wheel limits still apply.",
+    "snapshot_tolerances": "24 h and 0 km are conservative DEMO data-alignment settings, not verified maintenance requirements.",
+    "max_forecast_horizon_km": "No approved forecast horizon supplied. A requested demo horizon is explicit and is NOT an approved S2 cycle.",
+    "cutting": "9/27 mm are not default cuts. Explicit hypothetical DIAMETER loss and independent post-turn flange evidence required.",
+    "diameter_difference_70_mm": "Not activated: applicable assembly level, measurement basis and controlled source unresolved.",
+    "engineering_release": "Software checks do not authorize operation, reprofiling or replacement. No confidence probability is fabricated."
+  }
+}

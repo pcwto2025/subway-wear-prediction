@@ -1,0 +1,19 @@
+{
+  "validation": {
+    "valid": true,
+    "data_kind": "SIMULATED",
+    "measurement_count": 192,
+    "formation_count": 1,
+    "segment_count": 96,
+    "preserves_raw_decimals": true,
+    "production_connection": false
+  },
+  "import_receipt": {
+    "source_file": "simulated_measurements.csv",
+    "sha256": "87e569f0315f26f8b267c787660e5e2af14ff4c1c68722f08d880b7079b97b5d",
+    "worksheet": null,
+    "input_rows": 192,
+    "unique_rows": 192,
+    "exact_duplicates_skipped": 0
+  }
+}

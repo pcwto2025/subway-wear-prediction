@@ -5,7 +5,7 @@
 -- CREATE DATABASE subway_wear_db WITH ENCODING='UTF8';
 
 -- 使用数据库
-\c subway_wear_db;
+-- Docker already connects to POSTGRES_DB.
 
 -- 创建扩展
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     manufacture_date DATE,
     commission_date DATE,
     total_mileage DECIMAL(12, 2) DEFAULT 0,
-    status vehicle_status DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'maintenance', 'retired')),
     last_maintenance_date DATE,
     next_maintenance_date DATE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -308,9 +308,9 @@ WHERE c.risk_level IN ('high', 'critical')
 ORDER BY c.risk_level DESC, c.current_wear_percentage DESC;
 
 -- 授权
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO subway_user;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO subway_user;
-GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO subway_user;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO CURRENT_USER;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO CURRENT_USER;
+GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO CURRENT_USER;
 
 -- 输出初始化完成信息
 DO $$
@@ -321,3 +321,33 @@ BEGIN
     RAISE NOTICE '默认密码：admin123';
     RAISE NOTICE '========================================';
 END $$;
+-- Fresh Compose databases accept both the legacy SQL column names and API names.
+ALTER TABLE vehicles
+    ADD COLUMN vehicle_code varchar(50) UNIQUE,
+    ADD COLUMN line_number varchar(50),
+    ADD COLUMN commissioning_date date,
+    ADD COLUMN current_wear_values text,
+    ADD COLUMN last_inspection_date date;
+UPDATE vehicles SET vehicle_code = vehicle_number, line_number = line,
+                    commissioning_date = commission_date;
+ALTER TABLE vehicles ALTER COLUMN vehicle_code SET NOT NULL,
+                     ALTER COLUMN line_number SET NOT NULL;
+
+CREATE FUNCTION sync_vehicle_api_columns() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        NEW.vehicle_code := coalesce(NEW.vehicle_code, NEW.vehicle_number);
+        NEW.line_number := coalesce(NEW.line_number, NEW.line);
+        NEW.commissioning_date := coalesce(NEW.commissioning_date, NEW.commission_date);
+    ELSE
+        IF NEW.vehicle_code IS NOT DISTINCT FROM OLD.vehicle_code THEN NEW.vehicle_code := NEW.vehicle_number; END IF;
+        IF NEW.line_number IS NOT DISTINCT FROM OLD.line_number THEN NEW.line_number := NEW.line; END IF;
+        IF NEW.commissioning_date IS NOT DISTINCT FROM OLD.commissioning_date THEN NEW.commissioning_date := NEW.commission_date; END IF;
+    END IF;
+    NEW.vehicle_number := NEW.vehicle_code;
+    NEW.line := NEW.line_number;
+    NEW.commission_date := NEW.commissioning_date;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER sync_vehicle_api_columns BEFORE INSERT OR UPDATE ON vehicles
+FOR EACH ROW EXECUTE FUNCTION sync_vehicle_api_columns();
