@@ -32,7 +32,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import { ArrowDown } from '@element-plus/icons-vue'
 
-const { locale, t } = useI18n()
+const { locale } = useI18n()
 
 const languages = [
   { value: 'zh-CN', label: '简体中文' },
@@ -49,8 +49,7 @@ const handleCommand = (lang: string) => {
   locale.value = lang
   localStorage.setItem('language', lang)
 
-  // Update ElementPlus locale
-  updateElementPlusLocale(lang)
+  document.documentElement.lang = lang
 
   // Show success message
   ElMessage.success(
@@ -61,19 +60,6 @@ const handleCommand = (lang: string) => {
   // window.location.reload()
 }
 
-// Function to update ElementPlus locale dynamically
-const updateElementPlusLocale = async (lang: string) => {
-  const app = document.querySelector('#app')?.__vue_app__
-  if (app) {
-    if (lang === 'zh-CN') {
-      const zhCn = await import('element-plus/dist/locale/zh-cn.mjs')
-      app.config.globalProperties.$ELEMENT.locale = zhCn.default
-    } else {
-      const enUs = await import('element-plus/dist/locale/en.mjs')
-      app.config.globalProperties.$ELEMENT.locale = enUs.default
-    }
-  }
-}
 </script>
 
 <style scoped>

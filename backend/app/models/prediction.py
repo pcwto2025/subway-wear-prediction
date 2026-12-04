@@ -21,7 +21,7 @@ class WearPrediction(Base):
     remaining_life_days = Column(Integer, nullable=False)  # 剩余寿命(天)
     remaining_life_mileage = Column(Float, nullable=False)  # 剩余寿命(里程)
     replacement_date = Column(Date, nullable=False)  # 更换日期
-    confidence_score = Column(Float, nullable=False)  # 置信度
+    confidence_score = Column(Float, nullable=True)  # 置信度
     prediction_date = Column(DateTime(timezone=True), default=datetime.utcnow)  # 预测日期
     prediction_horizon_days = Column(Integer, default=180)  # 预测时间范围
     last_rewheeling_date = Column(Date)  # 上次镟修日期
@@ -49,7 +49,7 @@ class PredictionResult(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     vehicle_id = Column(UUID(as_uuid=True), ForeignKey("vehicles.id"), nullable=False)
     risk_level = Column(String(20), default="low")  # high, medium, low
-    overall_confidence = Column(Float, nullable=False)
+    overall_confidence = Column(Float, nullable=True)
     prediction_date = Column(DateTime(timezone=True), default=datetime.utcnow)
     total_predictions = Column(Integer, default=0)
     maintenance_priority = Column(String(20), default="low")  # high, medium, low

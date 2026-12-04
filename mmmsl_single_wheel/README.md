@@ -145,3 +145,21 @@ py -3 .\scripts\run_postgres_sandbox.py
 ## PR 文件范围
 
 源码、XLSX 模板、模拟 CSV/台账及精简验证证据随本 PR 提交。预览图片、ZIP、重复上游源码和可重建的大型输出不提交；上游证据使用 `docs/SOURCE_REFERENCES.md` 中的固定提交链接与 SHA。`python scripts/run_simulation.py` 会生成 `fixtures/import_simulated.sql` 与完整 `reports/simulation_results.json`；运行 PostgreSQL 沙箱前应先生成这些文件。完整变更范围见 `PR_SCOPE.md`。
+
+## 按里程回测单轮预测
+
+在本目录运行四期单轮合成算例，或将输入替换为符合模板的 CSV/XLSX 和对应的 manifest。
+
+```bash
+python -m mmmsl_wear backtest --kind SIMULATED --input fixtures/backtest_example.csv --manifest fixtures/backtest_manifest.json
+```
+
+每个车轮在同一安装、廓形与里程计区段内按测量时间排序。每次用连续两期估计尺寸损失率，以第三期实际增加的公里数为预测距离，再用第三期实测尺寸检验。逐期向前移动，直到该段结束。每个可评分窗口同时计算最近区间外推与沿用上期尺寸两种方法的绝对误差。两种方法使用相同窗口，分别汇总轮径和轮缘厚度的平均绝对误差（mm）。窗口等权，检查次数较多的轮位贡献更大。此验证以给定里程为条件，无法验证下次检查日期或日历寿命。
+
+少于三期的区段单列。隔离、无有效训练速率和超配置距离的窗口保留原因。无可评分窗口时误差为空。四期算例的两次外推轮径误差分别为 0.1 和 0.2 mm；轮缘厚度误差分别为 0.1 和 0.1 mm。复核真实泛化效果时应按列车、左右轮、镟后阶段和预测距离检查样本覆盖与误差。
+
+### 方法来源
+
+城市轨道研究分别跟踪轮径、轮缘厚度以及镟修材料去除量。其结果支持按干预事件分段和按里程计量。本项目未移植研究线路的磨耗参数或维修限值。[Licciardello 等，城市铁路车轮磨耗率研究](https://www.witpress.com/Secure/elibrary/papers/UT17/UT17048FU1.pdf) · [广州地铁轮对镟修策略研究](https://www.sciencedirect.com/science/article/pii/S0377221714008546)
+
+时序回测使用早期观测形成预测，并与后续观测比较。以沿用末次观测作为基线可检验线性外推的增益。[Hyndman 与 Athanasopoulos，Forecasting: Principles and Practice，第 5 章](https://otexts.com/fpp3/toolbox.html)

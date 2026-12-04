@@ -25,7 +25,7 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: 'vehicles',
         name: 'Vehicles',
-        component: () => import('@/views/Vehicles.vue'),
+        component: () => import('@/views/VehicleManagement.vue'),
         meta: { title: '车辆管理', icon: 'Van' }
       },
       {
@@ -39,6 +39,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Maintenance',
         component: () => import('@/views/Maintenance.vue'),
         meta: { title: '维护管理', icon: 'Tools' }
+      },
+      {
+        path: 'overhaul',
+        name: 'Overhaul',
+        component: () => import('@/views/OverhaulManagement.vue'),
+        meta: { title: '大修管理（演示）' }
       },
       {
         path: 'reports',
@@ -56,7 +62,7 @@ const router = createRouter({
 })
 
 // 路由守卫
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const token = localStorage.getItem('token')
 
   if (to.meta.requiresAuth !== false && !token) {

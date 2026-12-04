@@ -120,3 +120,14 @@ mypy app/
 - 修复了SQLite异步驱动兼容性问题
 - 修复了API响应类型验证错误
 - 更新了数据库引擎初始化逻辑以支持多种数据库类型
+### 旧版预测接口的情景参数
+
+`POST /api/v1/predictions/single` 接受车号或 UUID。可选参数 `daily_mileage_km` 表示情景日均公里数，默认 50；`prediction_horizon_days` 默认 180。返回值标记为 `LEGACY_SIMULATION_ONLY`。轮径来自该车最新一条轮对统计，840 mm 为旧版演示阈值；制动片、受电弓尺寸及各部件速率仍使用演示参数。字段 `overall_confidence` 和 `confidence_score` 在本版新记录中为空。历史记录保留原值。已有 PostgreSQL ORM 预测表先应用 `database/migrations/004_legacy_prediction_confidence.sql`，该脚本只放宽两列的非空约束。
+
+剩余公里数 = max(当前尺寸 − 演示下限, 0) × 10000 / 磨耗率。剩余天数按情景日均公里数折算并向下取整。批量接口的 `total` 仍为成功数，`requested` 为请求数，`failed` 和 `failures` 给出失败数、对应车号与原因。风险汇总只覆盖成功项。每辆车的预测明细与汇总在同一事务中提交。
+
+在 backend 目录安装项目依赖后运行接口测试。测试通过主应用路由访问独立的内存 SQLite，验证库表使用 ORM 定义创建。
+
+```sh
+DATABASE_URL=sqlite+aiosqlite:///:memory: python -m unittest discover -s tests
+```

@@ -288,7 +288,7 @@
       width="90%"
       top="5vh"
     >
-      <OverhaulStatistics :year="currentYear" />
+      <OverhaulStatistics :year="currentYear" :plans="planList" />
     </el-dialog>
   </div>
 </template>
@@ -321,7 +321,6 @@ import {
   OverhaulUtils,
   OverhaulStatistics as IOverhaulStatistics
 } from '@/types/overhaul'
-import { useI18n } from '@/composables/useI18n'
 
 // 动态导入组件（将在后续创建）
 const OverhaulPlanDialog = defineAsyncComponent(() => import('./OverhaulPlanDialog.vue'))
@@ -330,7 +329,7 @@ const OverhaulGanttChart = defineAsyncComponent(() => import('./OverhaulGanttCha
 const OverhaulCalendar = defineAsyncComponent(() => import('./OverhaulCalendar.vue'))
 const OverhaulStatistics = defineAsyncComponent(() => import('./OverhaulStatistics.vue'))
 
-const { t } = useI18n()
+
 
 // 状态
 const loading = ref(false)
@@ -681,7 +680,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .overhaul-management {
   padding: 20px;
 
