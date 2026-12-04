@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     manufacture_date DATE,
     commission_date DATE,
     total_mileage DECIMAL(12, 2) DEFAULT 0,
-    status vehicle_status DEFAULT 'active',
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'maintenance', 'retired')),
     last_maintenance_date DATE,
     next_maintenance_date DATE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,

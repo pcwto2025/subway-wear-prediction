@@ -27,6 +27,8 @@ jobs:
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:3000/ >/dev/null
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 http://localhost:3000/api/v1/vehicles/ > /tmp/vehicles.json
           python3 -c 'import json; data=json.load(open("/tmp/vehicles.json")); assert data["total"] == 5 and len(data["items"]) == 5'
+          curl -fsS -H 'Content-Type: application/json' -d '{"vehicle_code":"SIM-DEPLOY","model":"SIM","line_number":"SIM","manufacture_date":"2020-01-01","commissioning_date":"2020-02-01","total_mileage":0,"status":"active"}' http://localhost:3000/api/v1/vehicles/ >/tmp/created.json
+          python3 -c 'import json; assert json.load(open("/tmp/created.json"))["vehicle_code"] == "SIM-DEPLOY"'
           docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U subway_user -d subway_wear_db < database/migrations/004_legacy_prediction_confidence.sql
       - if: failure()
         run: docker compose logs --tail 100 postgres backend frontend
