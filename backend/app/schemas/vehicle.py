@@ -32,6 +32,12 @@ class VehicleUpdate(BaseModel):
 
 
 class Vehicle(VehicleBase):
+    # Legacy rows may omit these values. Creation still requires complete fields.
+    model: Optional[str]
+    manufacture_date: Optional[date]
+    commissioning_date: Optional[date]
+    total_mileage: Optional[float]
+    status: Optional[str]
     id: UUID
     
     class Config:

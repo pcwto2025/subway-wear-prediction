@@ -4,7 +4,7 @@
 from typing import List, Optional
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import String, select, func
 from app.models.vehicle import Vehicle
 from app.schemas.vehicle import VehicleCreate, VehicleUpdate
 
@@ -38,7 +38,7 @@ class VehicleService:
         if line_number:
             query = query.where(Vehicle.line_number == line_number)
         if status:
-            query = query.where(Vehicle.status == status)
+            query = query.where(Vehicle.status.cast(String) == status)
         
         # 获取总数
         count_query = select(func.count()).select_from(query.subquery())
